@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080808">
+<title>Sebuah Pesan untukmu · 2027</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{color-scheme:dark;font-family:Arial,Helvetica,sans-serif}
+body{min-height:100vh;min-height:100svh;background:#080808;color:#fff;display:grid;place-items:center;padding:22px}
+main{width:min(100%,650px);padding:clamp(30px,7vw,55px) 26px;border:1px solid #303030;border-radius:24px;background:#111;text-align:left}
+.kicker{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:#888;margin-bottom:24px}
+h1{font-size:clamp(32px,8vw,52px);line-height:1.12;letter-spacing:-2px;margin-bottom:24px}
+h1 span{color:#999}
+p{font-size:15px;line-height:1.95;color:#bdbdbd;margin:0 0 17px}
+.quote{margin:28px 0;padding:20px;border-left:2px solid #fff;background:#191919;color:#eee;font-size:16px;line-height:1.8}
+.signoff{color:#fff;font-weight:700;margin-top:25px}
+a{display:inline-flex;margin-top:18px;padding:13px 18px;border:1px solid #555;border-radius:12px;color:#fff;text-decoration:none;min-height:46px;align-items:center}
+a:hover{background:#fff;color:#080808}
+a:focus-visible{outline:2px solid #fff;outline-offset:4px}
+@media(max-width:420px){main{border-radius:18px}p{font-size:14px}}
+</style>
+</head>
+<body>
+<main>
+  <div class="kicker">A little reminder for the new year</div>
+  <h1>Untuk <span id="recipient">teman</span>,<br>teruslah melangkah.</h1>
+  <p>Tahun baru bukan berarti semuanya harus langsung sempurna. Kamu tidak perlu punya semua jawaban hari ini, dan tidak harus menyelesaikan seluruh tujuan dalam satu waktu.</p>
+  <p>Kalau tahun lalu ada rencana yang belum tercapai, jangan jadikan itu alasan untuk meragukan diri sendiri. Ambil pelajarannya, susun kembali langkahmu, lalu coba lagi dengan cara yang lebih baik.</p>
+  <div class="quote">“Berjalan pelan tetap berarti maju. Yang penting, jangan berhenti belajar, bertumbuh, dan memberi kesempatan pada diri sendiri.”</div>
+  <p>Semoga di tahun 2027 kamu diberi kesehatan, ketenangan, keberanian untuk mencoba hal baru, serta orang-orang baik yang mendukung perjalananmu.</p>
+  <p>Rayakan setiap kemajuan kecil. Hargai proses yang sedang kamu jalani. Dan ketika hari terasa berat, ingat bahwa satu hari yang sulit tidak menentukan seluruh perjalananmu.</p>
+  <p class="signoff">Selamat Tahun Baru 2027. Semoga banyak hal baik datang dalam hidupmu.</p>
+  <a id="backLink" href="index.html">← Kembali ke ucapan</a>
+</main>
+<script>
+const params=new URLSearchParams(location.search);
+const rawName=params.get("untuk");
+const name=rawName&&rawName.trim()?rawName.trim():"teman";
+document.getElementById("recipient").textContent=name;
+const back=new URL("index.html",location.href);
+if(rawName!==null) back.searchParams.set("untuk",rawName);
+document.getElementById("backLink").href=back.href;
+</script>
+</body>
+</html>

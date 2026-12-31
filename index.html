@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080808">
+<title>Selamat Tahun Baru 2027</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{color-scheme:dark;font-family:Arial,Helvetica,sans-serif}
+body{min-height:100vh;min-height:100svh;background:#080808;color:#fff;display:grid;place-items:center;padding:22px;overflow-x:hidden}
+#fireworks{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+main{position:relative;z-index:2;width:min(100%,650px);padding:clamp(30px,7vw,54px) 24px;text-align:center;border:1px solid #303030;border-radius:24px;background:rgba(13,13,13,.88);backdrop-filter:blur(9px);box-shadow:0 20px 80px #0008}
+.eyebrow{display:inline-block;border:1px solid #444;border-radius:30px;padding:9px 14px;margin-bottom:27px;color:#aaa;font-size:11px;letter-spacing:3px;text-transform:uppercase}
+h1{font-size:clamp(42px,11vw,78px);line-height:1;letter-spacing:-.055em}
+h1 span{color:#888}
+#recipient{color:#fff;overflow-wrap:anywhere}
+.greeting{margin-top:24px;color:#c7c7c7;font-size:18px}
+.sub{max-width:460px;margin:22px auto 0;color:#aaa;font-size:14px;line-height:1.85}
+.actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:32px}
+button,a{font:inherit;text-decoration:none;border:1px solid #555;border-radius:12px;padding:13px 17px;min-height:46px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:background .2s,border-color .2s}
+button{background:#fff;color:#080808;font-weight:700}
+a{background:transparent;color:#fff}
+button:hover,a:hover{border-color:#fff;background:#242424;color:#fff}
+button:focus-visible,a:focus-visible{outline:2px solid #fff;outline-offset:4px}
+.note{margin-top:18px;color:#777;font-size:11px;line-height:1.6}
+footer{position:fixed;z-index:1;bottom:12px;left:0;width:100%;text-align:center;color:#555;font-size:10px;letter-spacing:2px}
+@media(max-width:420px){main{border-radius:18px}.greeting{font-size:16px}.actions>*{width:100%}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="fireworks" aria-hidden="true"></canvas>
+<main>
+  <div class="eyebrow">A new beginning</div>
+  <h1>Happy<br><span>New Year</span><br>2027</h1>
+  <p class="greeting">Untuk <strong id="recipient">teman</strong></p>
+  <p class="sub">Satu tahun penuh cerita telah kita lewati. Saatnya menyambut lembaran baru dengan harapan, semangat, dan kesempatan yang baru.</p>
+  <div class="actions">
+    <button id="soundToggle" type="button" aria-pressed="false">Putar suara kembang api</button>
+    <a id="nextLink" href="pesan.html">Baca pesan untukmu →</a>
+  </div>
+  <p class="note" id="soundNote">Audio akan dicoba diputar otomatis. Jika browser memblokirnya, tekan tombol suara satu kali.</p>
+</main>
+<footer>GOODBYE 2026 · WELCOME 2027</footer>
+<audio id="fireworkAudio" src="kembang-api.mp3" preload="auto" loop></audio>
+<script>
+const params = new URLSearchParams(location.search);
+const rawName = params.get("untuk");
+const name = rawName && rawName.trim() ? rawName.trim() : "teman";
+document.getElementById("recipient").textContent = name;
+const next = new URL("pesan.html", location.href);
+if (rawName !== null) next.searchParams.set("untuk", rawName);
+document.getElementById("nextLink").href = next.href;
+
+const canvas = document.getElementById("fireworks");
+const ctx = canvas.getContext("2d");
+const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+let particles = [], raf = 0, lastBurst = 0, soundOn = false, audioCtx = null;
+let width = innerWidth, height = innerHeight;
+function resize(){
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  width = innerWidth; height = innerHeight;
+  canvas.width = Math.round(width*dpr); canvas.height = Math.round(height*dpr);
+  canvas.style.width = width+"px"; canvas.style.height = height+"px";
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+}
+addEventListener("resize",resize); resize();
+
+function popSound(){
+  // Suara asli berasal dari file kembang-api.mp3, bukan sintesis.
+}
+function burst(){
+  const x=width*(.12+Math.random()*.76), y=height*(.12+Math.random()*.52);
+  const colors=["#ffffff","#ffd166","#ff6b6b","#ff9f1c","#a78bfa","#60a5fa","#34d399","#f472b6","#22d3ee"];
+  const color=colors[Math.floor(Math.random()*colors.length)];
+  const count=(Math.random()<.28?100:48)+Math.floor(Math.random()*38);
+  for(let i=0;i<count;i++){
+    const angle=Math.PI*2*i/count, speed=1+Math.random()*3.1;
+    particles.push({x,y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,life:1,decay:.006+Math.random()*.009,r:Math.random()<.16?3+Math.random()*2:0.8+Math.random()*1.8,color,front:Math.random()<.48});
+  }
+  popSound();
+}
+function frame(t){
+  ctx.clearRect(0,0,width,height);
+  if(t-lastBurst>520){burst(); if(Math.random()>.45) setTimeout(()=>{if(!reduced.matches) burst()},160); lastBurst=t;}
+  particles=particles.filter(p=>p.life>0);
+  // Gambar partikel kecil dan besar pada lapisan depan serta belakang kartu.
+  for(const layer of [false,true]){
+    for(const p of particles){
+      if(p.front!==layer) continue;
+      p.x+=p.vx; p.y+=p.vy; p.vy+=.018; p.vx*=.992; p.life-=p.decay;
+      ctx.globalAlpha=Math.max(0,p.life)*(p.front?0.95:0.8);
+      ctx.fillStyle=p.color;
+      ctx.shadowBlur=p.r>2?14:6; ctx.shadowColor=p.color;
+      ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();
+    }
+  }
+  ctx.shadowBlur=0;
+  ctx.globalAlpha=1; raf=requestAnimationFrame(frame);
+}
+function motionChanged(){
+  cancelAnimationFrame(raf); particles=[];
+  ctx.clearRect(0,0,width,height);
+  if(!reduced.matches){lastBurst=0;raf=requestAnimationFrame(frame);}
+}
+reduced.addEventListener?.("change",motionChanged);
+motionChanged();
+
+const toggle=document.getElementById("soundToggle");
+const audio=document.getElementById("fireworkAudio");
+const note=document.getElementById("soundNote");
+
+async function startAudio(){
+  try{
+    audio.volume=0.75;
+    await audio.play();
+    toggle.textContent="Matikan suara kembang api";
+    toggle.setAttribute("aria-pressed","true");
+    note.textContent="Suara kembang api sedang diputar.";
+  }catch(error){
+    toggle.textContent="Putar suara kembang api";
+    toggle.setAttribute("aria-pressed","false");
+    note.textContent="Browser memblokir autoplay bersuara. Tekan tombol untuk mulai memutar audio.";
+  }
+}
+
+// Coba autoplay saat halaman dibuka. Browser dapat meminta interaksi pengguna.
+window.addEventListener("load", startAudio);
+toggle.addEventListener("click", async()=>{
+  if(audio.paused){
+    await startAudio();
+  }else{
+    audio.pause();
+    toggle.textContent="Putar suara kembang api";
+    toggle.setAttribute("aria-pressed","false");
+    note.textContent="Suara kembang api dijeda.";
+  }
+});
+</script>
+</body>
+</html>
